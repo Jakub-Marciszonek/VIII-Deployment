@@ -89,7 +89,7 @@ describe('inRange', () => {
     assert.equal(inRange(4, 3, 3), false);
   });
 
-  test('works with the SpendLog range (0.01 to 100000)', () => {
+  test('works with the application range (0.01 to 100000)', () => {
     assert.equal(inRange(12.5, 0.01, 100000), true);
     assert.equal(inRange(0, 0.01, 100000), false);
     assert.equal(inRange(100001, 0.01, 100000), false);

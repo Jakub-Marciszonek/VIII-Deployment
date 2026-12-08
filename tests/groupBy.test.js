@@ -1,95 +1,78 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { divide } from '../src/math/basicMathUtils.js';
-import { roundTo } from '../src/math/roundingUtils.js';
+import { groupBy } from '../src/collections/groupCollectionUtils.js';
 
-describe('divide', () => {
-  test('divides evenly', () => {
-    assert.equal(divide(10, 2), 5);
+const expenses = [
+  { id: 1, category: 'food', amount: 10 },
+  { id: 2, category: 'travel', amount: 50 },
+  { id: 3, category: 'food', amount: 5 },
+  { id: 4, category: 'fun', amount: 20 },
+  { id: 5, category: 'food', amount: 7 },
+];
+
+describe('groupBy', () => {
+  test('groups objects by a string key', () => {
+    const result = groupBy(expenses, 'category');
+    assert.deepEqual(Object.keys(result).sort(), ['food', 'fun', 'travel']);
+    assert.equal(result.food.length, 3);
+    assert.equal(result.travel.length, 1);
+    assert.equal(result.fun.length, 1);
   });
 
-  test('returns a decimal when not evenly divisible', () => {
-    assert.equal(divide(7, 2), 3.5);
+  test('puts the correct items in each group', () => {
+    const result = groupBy(expenses, 'category');
+    assert.deepEqual(result.travel, [{ id: 2, category: 'travel', amount: 50 }]);
   });
 
-  test('dividing by 1 returns the same number', () => {
-    assert.equal(divide(9, 1), 9);
+  test('preserves the original order inside each group', () => {
+    const result = groupBy(expenses, 'category');
+    assert.deepEqual(result.food.map((e) => e.id), [1, 3, 5]);
   });
 
-  test('zero divided by a non-zero number is 0', () => {
-    assert.equal(divide(0, 5), 0);
+  test('returns an empty object for an empty array', () => {
+    assert.deepEqual(groupBy([], 'category'), {});
   });
 
-  test('handles negative numerator', () => {
-    assert.equal(divide(-10, 2), -5);
+  test('puts everything in one group when all items share the key value', () => {
+    const items = [{ type: 'a' }, { type: 'a' }, { type: 'a' }];
+    const result = groupBy(items, 'type');
+    assert.deepEqual(Object.keys(result), ['a']);
+    assert.equal(result.a.length, 3);
   });
 
-  test('handles negative denominator', () => {
-    assert.equal(divide(10, -2), -5);
+  test('creates one group per item when every value is unique', () => {
+    const items = [{ k: 'a' }, { k: 'b' }, { k: 'c' }];
+    const result = groupBy(items, 'k');
+    assert.equal(Object.keys(result).length, 3);
   });
 
-  test('negative divided by negative is positive', () => {
-    assert.equal(divide(-10, -2), 5);
+  test('no items are lost or duplicated', () => {
+    const result = groupBy(expenses, 'category');
+    const total = Object.values(result).reduce((n, group) => n + group.length, 0);
+    assert.equal(total, expenses.length);
   });
 
-  test('handles decimals', () => {
-    assert.equal(divide(1, 4), 0.25);
+  test('groups by a numeric property (keys become strings)', () => {
+    const items = [{ year: 2024 }, { year: 2025 }, { year: 2024 }];
+    const result = groupBy(items, 'year');
+    assert.equal(result['2024'].length, 2);
+    assert.equal(result['2025'].length, 1);
   });
 
-  test('dividing by a number greater than the numerator gives a value below 1', () => {
-    assert.equal(divide(1, 10), 0.1);
+  test('keeps the same object references (shallow grouping)', () => {
+    const result = groupBy(expenses, 'category');
+    assert.equal(result.travel[0], expenses[1]);
   });
 
-  test('UNSPECIFIED: division by zero throws or returns a non-finite number, never a finite one', () => {
-    let result;
-    try {
-      result = divide(1, 0);
-    } catch {
-      return; // throwing is acceptable
-    }
-    assert.ok(!Number.isFinite(result), `expected Infinity/NaN but got ${result}`);
-  });
-});
-
-describe('roundTo', () => {
-  test('rounds down to 2 decimals', () => {
-    assert.equal(roundTo(3.14159, 2), 3.14);
+  test('does not mutate the input array', () => {
+    const copy = expenses.map((e) => ({ ...e }));
+    groupBy(expenses, 'category');
+    assert.deepEqual(expenses, copy);
   });
 
-  test('rounds up to 2 decimals', () => {
-    assert.equal(roundTo(2.678, 2), 2.68);
-  });
-
-  test('rounds to 0 decimals (integer)', () => {
-    assert.equal(roundTo(1234.5678, 0), 1235);
-  });
-
-  test('rounds to 1 decimal', () => {
-    assert.equal(roundTo(9.96, 1), 10);
-  });
-
-  test('leaves a number unchanged if it already has fewer decimals', () => {
-    assert.equal(roundTo(5, 2), 5);
-    assert.equal(roundTo(5.5, 3), 5.5);
-  });
-
-  test('handles zero', () => {
-    assert.equal(roundTo(0, 3), 0);
-  });
-
-  test('handles negative numbers', () => {
-    assert.equal(roundTo(-2.567, 1), -2.6);
-  });
-
-  test('cleans up floating point noise (0.1 + 0.2)', () => {
-    assert.equal(roundTo(0.1 + 0.2, 2), 0.3);
-  });
-
-  test('rounds to many decimals', () => {
-    assert.equal(roundTo(1.23456789, 5), 1.23457);
-  });
-
-  test('rounds a halfway value up (positive)', () => {
-    assert.equal(roundTo(2.5, 0), 3);
+  test('group keys are case-sensitive', () => {
+    const items = [{ c: 'Food' }, { c: 'food' }];
+    const result = groupBy(items, 'c');
+    assert.equal(Object.keys(result).length, 2);
   });
 });
