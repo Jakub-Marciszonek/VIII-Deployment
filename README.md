@@ -95,15 +95,6 @@ files count as covered. The function bodies of untested functions stay
 uncovered. Only the 10 prioritized functions have dedicated tests, so the
 number does not mean the whole library is tested.
 
-## Bugs found by the tests
-
-- `groupBy` overwrote earlier items with the same key instead of collecting
-  them into an array. Fixed to push each item into an array per key.
-- `sum` threw an error on an empty array because `reduce` had no initial value.
-  Fixed by starting from `0`.
-- `formatDate` returned `NaN-NaN-NaN` for an invalid date. It now throws a
-  `TypeError`.
-
 ## Project structure
 
 ```
@@ -114,4 +105,4 @@ number does not mean the whole library is tested.
 ├── PRIORITIZATION.md    app description and MoSCoW prioritization
 ├── package.json
 └── README.md
-```[![Coverage Status](https://coveralls.io/repos/github/Jakub-Marciszonek/VIII-Deployment/badge.svg?branch=main)](https://coveralls.io/github/Jakub-Marciszonek/VIII-Deployment?branch=main)
+```
