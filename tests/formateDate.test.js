@@ -36,7 +36,7 @@ describe('formatDate', () => {
   });
 
   test('UNSPECIFIED: an Invalid Date throws or does not return a valid-looking date', () => {
-    const invalid = new Date('2023-02-29');
+    const invalid = new Date(NaN);
     assert.ok(Number.isNaN(invalid.getTime())); // sanity check: it is invalid
 
     let result;
@@ -47,6 +47,10 @@ describe('formatDate', () => {
     }
     assert.doesNotMatch(String(result), /^\d{4}-\d{2}-\d{2}$/);
   });
+
+  test('Handling 29th February in non-leap year', () => {
+      assert.equal(formatDate(new Date(2023, 1, 29, 12)), '2023-03-01');
+    });
 
   test('uses a 1-based month in the output (January is 01, not 00)', () => {
     assert.ok(formatDate(new Date(2024, 0, 10, 12)).startsWith('2024-01-'));

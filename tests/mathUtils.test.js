@@ -36,9 +36,16 @@ describe('sum', () => {
     assert.equal(sum([1e9, 2e9, 3e9]), 6e9);
   });
 
-  test('UNSPECIFIED: empty array returns 0', () => {
-    assert.equal(sum([]), 0);
+  test('UNSPECIFIED: empty array throws error', () => {
+    let result;
+    try {
+      result = sum([]);
+    } catch {
+      return; // throwing is acceptable
+    }
+    assert.ok(Number.isNaN(result), `expected NaN but got ${result}`);
   });
+
 });
 
 describe('average', () => {

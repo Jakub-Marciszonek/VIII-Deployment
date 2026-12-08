@@ -8,9 +8,11 @@ export function groupBy(arr, key) {
   const result = {};
 
   for (const item of arr) {
-    result[item[key]] = item;
+    if (!Object.hasOwn(result, item[key])) {
+      result[item[key]] = [];
+    }
+    result[item[key]].push(item);
   }
-
   return result;
 }
 
