@@ -78,12 +78,6 @@ Run a single test file:
 node --test tests/validation.test.js
 ```
 
-Run with coverage:
-
-```bash
-node --test --experimental-test-coverage --test-coverage-include="src/**"
-```
-
 The tests use Node's built-in `node:test` runner, so there is nothing to
 install.
 
