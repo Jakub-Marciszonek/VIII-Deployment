@@ -7,7 +7,7 @@ on:
   pull_request: 
 jobs:
   runTests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "Starting manual unit tests github action"
       - name: Check out repo
